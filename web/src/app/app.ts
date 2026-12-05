@@ -9,6 +9,7 @@ export class App {
   readonly busy = signal(false);
   readonly error = signal('');
   private revision = 0;
+  private retryAfter = 0;
   constructor() {
     const subscription = this.service.client.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT') {
@@ -23,6 +24,10 @@ export class App {
   }
   async refresh(): Promise<void> {
     if (this.busy()) return;
+    if (Date.now() < this.retryAfter) {
+      this.error.set('Too many account requests. Wait a minute before refreshing.');
+      return;
+    }
     const revision = ++this.revision;
     this.busy.set(true);
     this.error.set('');
@@ -36,6 +41,10 @@ export class App {
       if (error instanceof HttpErrorResponse) {
         if (error.status === 401) message = 'Your session is invalid or expired. Sign in again.';
         if (error.status === 403) message = 'Your account is unavailable. Contact support.';
+        if (error.status === 429) {
+          this.retryAfter = Date.now() + 60_000;
+          message = 'Too many account requests. Wait a minute before refreshing.';
+        }
       } else if (error instanceof Error && error.message === 'Sign in to view your account.') {
         message = error.message;
       }
