@@ -8,7 +8,7 @@ ARG PUBLIC_SUPABASE_URL=https://fixture.supabase.co
 ARG PUBLIC_SUPABASE_ANON_KEY=sb_publishable_ci_fixture
 RUN npm run build:all
 
-FROM golang:1.27.4-bookworm AS api
+FROM golang:1.27.5-bookworm AS api
 WORKDIR /app
 COPY go.mod ./
 COPY pkg ./pkg
